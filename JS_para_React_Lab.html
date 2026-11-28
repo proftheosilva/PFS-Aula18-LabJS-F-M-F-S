@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JS → React Lab — Métodos Essenciais (filter, map, find, spread) | CucandoTI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --meta-blue: #0866FF;
+      --meta-blue-hover: #0054DB;
+      --meta-blue-tint: #E7F3FF;
+      --react-cyan: #087EA4;
+      --react-tint: #E6F7FB;
+      --bg: #F0F2F5;
+      --surface: #FFFFFF;
+      --border: #E4E6EB;
+      --text: #1C1E21;
+      --muted: #65676B;
+      --green: #31A24C;
+      --green-tint: #E8F7ED;
+      --amber: #D97706;
+      --amber-tint: #FFF7E6;
+      --purple: #6D28D9;
+      --purple-tint: #F3E8FF;
+      --red: #E41E3F;
+      --red-tint: #FDECEF;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Topbar — Meta Design System */
+    .topbar {
+      min-height: 64px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0064E0 0%, #0866FF 55%, #087EA4 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(8, 102, 255, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .pipeline-nav {
+      display: inline-flex;
+      align-items: center;
+      background: #F0F2F5;
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .pipe-step {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: 'Consolas', monospace;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+
+    .pipe-step:hover { color: var(--text); }
+
+    .pipe-step.done {
+      background: var(--green-tint);
+      color: #1E7E34;
+    }
+
+    .pipe-step.active {
+      background: #FFFFFF;
+      color: var(--meta-blue);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.09);
+    }
+
+    .pill-meta {
+      background: var(--meta-blue-tint);
+      color: var(--meta-blue);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Array Base Strip */
+    .source-strip {
+      margin: 14px 22px 0 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .source-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .source-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+    }
+
+    .obj-pills {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .obj-chip {
+      background: #F7F8FA;
+      border: 1.5px solid #D8DADF;
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-family: 'Consolas', monospace;
+      font-size: 12.2px;
+      font-weight: 700;
+      color: #1C1E21;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.22s ease;
+    }
+
+    .obj-chip.warn {
+      background: #FFF5F7;
+      border-color: #F8B4C0;
+      color: #C81E3A;
+    }
+
+    .obj-chip.inspecting {
+      border-color: var(--meta-blue);
+      background: var(--meta-blue-tint);
+      box-shadow: 0 0 0 3px rgba(8, 102, 255, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .obj-idx {
+      background: #E4E6EB;
+      color: #65676B;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .immut-badge {
+      background: var(--green-tint);
+      color: #1E7E34;
+      border: 1px solid #A7DFB7;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Main Split Workspace */
+    .split-grid {
+      flex: 1;
+      padding: 14px 22px;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 16px;
+      max-width: 1760px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1080px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 13px 18px 11px 18px;
+      border-bottom: 1px solid #F0F2F5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .panel-tag.js { background: #FFF7E6; color: #B45309; }
+    .panel-tag.react { background: var(--react-tint); color: var(--react-cyan); }
+
+    .panel-body {
+      padding: 14px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    /* Method Blocks (Left) */
+    .method-block {
+      border: 1.5px solid #E4E6EB;
+      border-radius: 13px;
+      padding: 11px 14px;
+      background: #FAFBFD;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: all 0.25s ease;
+    }
+
+    .method-block.done {
+      border-color: #A7DFB7;
+      background: #F4FBF6;
+    }
+
+    .method-block.active {
+      border-color: var(--meta-blue);
+      background: #E7F3FF;
+      box-shadow: 0 4px 14px rgba(8, 102, 255, 0.14);
+    }
+
+    .method-block.pending {
+      opacity: 0.68;
+    }
+
+    .mb-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mb-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .mb-pill {
+      font-family: 'Consolas', monospace;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      color: #FFFFFF;
+    }
+
+    .mb-pill.blue   { background: var(--meta-blue); }
+    .mb-pill.green  { background: var(--green); }
+    .mb-pill.amber  { background: var(--amber); }
+    .mb-pill.purple { background: var(--purple); }
+
+    .mb-status {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .mb-status.done { background: var(--green-tint); color: #1E7E34; }
+    .mb-status.now  { background: var(--meta-blue); color: #FFFFFF; }
+    .mb-status.wait { background: #E4E6EB; color: var(--muted); }
+
+    .mb-code {
+      font-family: 'Consolas', monospace;
+      font-size: 12px;
+      background: #FFFFFF;
+      border: 1px solid #E4E6EB;
+      border-radius: 8px;
+      padding: 6px 10px;
+      color: #1C1E21;
+      font-weight: 600;
+    }
+
+    .mb-result {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      min-height: 26px;
+    }
+
+    .res-chip {
+      font-family: 'Consolas', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1.5px solid #B3D4FF;
+      color: #0054DB;
+      animation: popIn 0.25s ease-out;
+    }
+
+    .res-chip.ok { border-color: #A7DFB7; color: #1E7E34; }
+    .res-chip.amber { border-color: #FCD34D; color: #B45309; background: #FFFBEB; }
+    .res-chip.purple { border-color: #D8B4FE; color: #6D28D9; background: #FAF5FF; }
+    .res-chip.dropped {
+      border-color: #F8B4C0;
+      color: #C81E3A;
+      background: #FFF5F7;
+      text-decoration: line-through;
+      opacity: 0.85;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    /* React Panel (Right) */
+    .narrator-strip {
+      background: #F7F8FA;
+      border-left: 4px solid var(--meta-blue);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      line-height: 1.42;
+      color: var(--text);
+    }
+
+    .narrator-strip.done {
+      background: var(--green-tint);
+      border-left-color: var(--green);
+    }
+
+    .react-code-card {
+      background: #1C1E21;
+      color: #F8FAFC;
+      border-radius: 13px;
+      padding: 12px 15px;
+      font-family: 'Consolas', monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      border-left: 5px solid #087EA4;
+    }
+
+    .rc-title {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #58C4DC;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .rc-line {
+      padding: 2px 7px;
+      border-radius: 5px;
+      transition: background 0.2s ease;
+    }
+
+    .rc-line.hl {
+      background: rgba(8, 102, 255, 0.36);
+      border-left: 3px solid #60A5FA;
+    }
+
+    .c-kw  { color: #60A5FA; font-weight: 700; }
+    .c-fn  { color: #FDE047; font-weight: 700; }
+    .c-str { color: #34D399; }
+    .c-tag { color: #58C4DC; font-weight: 700; }
+    .c-com { color: #94A3B8; }
+
+    /* Mini Browser Preview */
+    .react-preview {
+      flex: 1;
+      border: 1.5px solid #B3D4FF;
+      border-radius: 14px;
+      background: #F7F8FA;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .browser-bar {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .dots { display: flex; gap: 6px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; }
+    .dot.r { background: #FF5F56; }
+    .dot.y { background: #FFBD2E; }
+    .dot.g { background: #27C93F; }
+
+    .preview-body {
+      padding: 13px 15px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .ui-section-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .react-cards-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 9px;
+    }
+
+    .user-card {
+      background: #FFFFFF;
+      border: 2px solid var(--meta-blue);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 3px 10px rgba(8, 102, 255, 0.1);
+      animation: popIn 0.28s ease-out;
+    }
+
+    .user-card.raw {
+      border-color: #D8DADF;
+      box-shadow: none;
+    }
+
+    .user-card.new-spread {
+      border-color: var(--purple);
+      background: #FAF5FF;
+      box-shadow: 0 3px 12px rgba(109, 40, 217, 0.16);
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0866FF, #38BDF8);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .avatar.pink   { background: linear-gradient(135deg, #6D28D9, #EC4899); }
+    .avatar.purple { background: linear-gradient(135deg, #7C3AED, #A855F7); }
+    .avatar.gray   { background: #94A3B8; }
+
+    .uc-name { font-size: 13.5px; font-weight: 800; color: #1C1E21; }
+    .uc-meta { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    .react-mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .mini-slot {
+      background: #FFFFFF;
+      border: 1.5px dashed #BCC0C4;
+      border-radius: 11px;
+      padding: 10px 12px;
+      transition: all 0.25s ease;
+    }
+
+    .mini-slot.active-amber {
+      border-style: solid;
+      border-color: var(--amber);
+      background: var(--amber-tint);
+    }
+
+    .mini-slot.active-purple {
+      border-style: solid;
+      border-color: var(--purple);
+      background: var(--purple-tint);
+    }
+
+    .mini-slot h4 { font-size: 11.5px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+    .mini-slot p  { font-size: 11.5px; color: var(--muted); line-height: 1.38; }
+
+    .vitest-strip {
+      background: var(--green-tint);
+      border: 1px solid #A7DFB7;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 11.5px;
+      color: #1E7E34;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    /* Footer Controls Bar */
+    .controls-bar {
+      margin: 0 22px 16px 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .btn-group { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--meta-blue);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(8, 102, 255, 0.28);
+    }
+
+    .btn-primary:hover { background: var(--meta-blue-hover); }
+
+    .btn-secondary {
+      background: #E4E6EB;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover { background: #D8DADF; }
+
+    .btn-pause-active {
+      background: #FFF7E6;
+      color: #B45309;
+      border: 1.5px solid #F59E0B;
+    }
+
+    .speed-control {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .speed-pills {
+      display: inline-flex;
+      background: #F0F2F5;
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      gap: 3px;
+    }
+
+    .speed-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .speed-btn:hover { color: var(--text); }
+
+    .speed-btn.active {
+      background: #FFFFFF;
+      color: var(--meta-blue);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .speed-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #F0F2F5;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 8px;
+    }
+
+    .step-adj-btn {
+      border: none;
+      background: #FFFFFF;
+      color: var(--text);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .step-adj-btn:hover {
+      background: var(--meta-blue);
+      color: #FFFFFF;
+    }
+
+    .speed-range {
+      accent-color: var(--meta-blue);
+      width: 90px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+          <ellipse cx="12" cy="12" rx="10" ry="4.2"/>
+          <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)"/>
+          <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">JS → React Lab <span style="font-weight:500; color:#65676B;">| CucandoTI</span></div>
+        <div class="brand-sub">Aula 18 — Métodos Essenciais (filter, map, find, spread) e o Prelúdio do React</div>
+      </div>
+    </div>
+
+    <div class="pipeline-nav" role="tablist" aria-label="Etapas dos Métodos">
+      <button class="pipe-step" id="nav-filter" onclick="jumpToStep(1)">1. filter()</button>
+      <button class="pipe-step" id="nav-map"    onclick="jumpToStep(4)">2. map()</button>
+      <button class="pipe-step" id="nav-find"   onclick="jumpToStep(6)">3. find()</button>
+      <button class="pipe-step" id="nav-spread" onclick="jumpToStep(8)">4. ...spread</button>
+    </div>
+
+    <span class="pill-meta" id="top-status">Pronto para iniciar</span>
+  </header>
+
+  <!-- ARRAY BASE -->
+  <div class="source-strip">
+    <div class="source-left">
+      <div>
+        <div class="source-label">Array Original (Base da Animação)</div>
+        <div style="font-family:Consolas; font-size:12px; color:#0866FF; font-weight:700;">const pessoas = [ ... ]</div>
+      </div>
+      <div class="obj-pills">
+        <div class="obj-chip" id="src-0"><span class="obj-idx">[0]</span> { nome: 'joão', idade: 25 }</div>
+        <div class="obj-chip" id="src-1"><span class="obj-idx">[1]</span> { nome: 'maria', idade: 50 }</div>
+        <div class="obj-chip warn" id="src-2"><span class="obj-idx">[2]</span> { nome: undefined, idade: 38 }</div>
+      </div>
+    </div>
+    <span class="immut-badge">✓ Imutável: Array original permanece intacto!</span>
+  </div>
+
+  <!-- MAIN SPLIT -->
+  <main class="split-grid">
+
+    <!-- ESQUERDA: JAVASCRIPT PURO POR BLOCOS -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.4"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          JavaScript Puro — Execução por Blocos
+        </div>
+        <span class="panel-tag js">Origem dos Métodos</span>
+      </div>
+
+      <div class="panel-body">
+
+        <!-- BLOCO 1: FILTER -->
+        <div class="method-block pending" id="blk-filter">
+          <div class="mb-top">
+            <div class="mb-name"><span class="mb-pill green">1. filter()</span> Remover registros com nome indefinido</div>
+            <span class="mb-status wait" id="st-filter">Aguardando</span>
+          </div>
+          <div class="mb-code">const validos = pessoas.<strong style="color:#1E7E34;">filter</strong>(p =&gt; p.nome !== undefined);</div>
+          <div class="mb-result" id="res-filter">
+            <span style="color:#65676B; font-style:italic;">Clique em Iniciar Animação para filtrar cada objeto...</span>
+          </div>
+        </div>
+
+        <!-- BLOCO 2: MAP -->
+        <div class="method-block pending" id="blk-map">
+          <div class="mb-top">
+            <div class="mb-name"><span class="mb-pill blue">2. map()</span> Transformar cada objeto para exibição</div>
+            <span class="mb-status wait" id="st-map">Aguardando</span>
+          </div>
+          <div class="mb-code">const cartoes = validos.<strong style="color:#0866FF;">map</strong>(p =&gt; `${p.nome.toUpperCase()} — ${p.idade} anos`);</div>
+          <div class="mb-result" id="res-map">
+            <span style="color:#65676B; font-style:italic;">Aguardando bloco 1...</span>
+          </div>
+        </div>
+
+        <!-- BLOCO 3: FIND -->
+        <div class="method-block pending" id="blk-find">
+          <div class="mb-top">
+            <div class="mb-name"><span class="mb-pill amber">3. find()</span> Localizar 1º objeto com idade &gt;= 40</div>
+            <span class="mb-status wait" id="st-find">Aguardando</span>
+          </div>
+          <div class="mb-code">const destaque = validos.<strong style="color:#B45309;">find</strong>(p =&gt; p.idade &gt;= 40);</div>
+          <div class="mb-result" id="res-find">
+            <span style="color:#65676B; font-style:italic;">Aguardando bloco 2...</span>
+          </div>
+        </div>
+
+        <!-- BLOCO 4: SPREAD -->
+        <div class="method-block pending" id="blk-spread">
+          <div class="mb-top">
+            <div class="mb-name"><span class="mb-pill purple">4. ...spread</span> Copiar sem mutar e adicionar nova pessoa</div>
+            <span class="mb-status wait" id="st-spread">Aguardando</span>
+          </div>
+          <div class="mb-code">const atualizada = [<strong style="color:#6D28D9;">...validos</strong>, { nome: 'ana', idade: 22 }];</div>
+          <div class="mb-result" id="res-spread">
+            <span style="color:#65676B; font-style:italic;">Aguardando bloco 3...</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- DIREITA: ESPELHO ANIMADO NO REACT -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#087EA4" stroke-width="2.1">
+            <circle cx="12" cy="12" r="2" fill="#087EA4"/>
+            <ellipse cx="12" cy="12" rx="9.5" ry="4"/>
+            <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(60 12 12)"/>
+            <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(120 12 12)"/>
+          </svg>
+          No React — Como Isso Vira Interface Real
+        </div>
+        <span class="panel-tag react">Prelúdio do Módulo 3</span>
+      </div>
+
+      <div class="panel-body">
+
+        <div class="narrator-strip" id="narrator">
+          Clique em <strong>Iniciar Animação</strong> para acompanhar cada método em câmera lenta — do <code>filter()</code> até o <code>...spread</code> — e ver o espelho no React!
+        </div>
+
+        <!-- Código React Espelho -->
+        <div class="react-code-card">
+          <div class="rc-title">
+            <span>Componente ListaPessoas.jsx</span>
+            <span id="rc-status" style="color:#94A3B8;">● Estado inicial (pessoas)</span>
+          </div>
+          <div class="rc-line" id="rc-0"><span class="c-kw">const</span> [lista, setLista] = <span class="c-fn">useState</span>(pessoas);</div>
+          <div class="rc-line" id="rc-1"><span class="c-kw">const</span> validos = lista.<span class="c-fn">filter</span>(p =&gt; p.nome !== <span class="c-kw">undefined</span>);</div>
+          <div class="rc-line" id="rc-2"><span class="c-kw">const</span> cards = validos.<span class="c-fn">map</span>(p =&gt; <span class="c-tag">&lt;CardPessoa</span> nome={p.nome} idade={p.idade} <span class="c-tag">/&gt;</span>);</div>
+          <div class="rc-line" id="rc-3"><span class="c-kw">const</span> destaque = validos.<span class="c-fn">find</span>(p =&gt; p.idade &gt;= 40);</div>
+          <div class="rc-line" id="rc-4"><span class="c-fn">setLista</span>([...validos, { nome: <span class="c-str">'ana'</span>, idade: 22 }]);</div>
+        </div>
+
+        <!-- Mini Browser Preview -->
+        <div class="react-preview">
+          <div class="browser-bar">
+            <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+            <span>localhost:5173 • Tela Renderizada pelo React</span>
+            <span id="ui-count" style="color:#0866FF;">3 objetos brutos</span>
+          </div>
+
+          <div class="preview-body">
+            <div class="ui-section-title">
+              <span id="ui-list-label">Dados iniciais antes do filter()</span>
+              <span id="ui-list-badge" style="color:#65676B;">Aguardando...</span>
+            </div>
+
+            <div class="react-cards-row" id="react-cards">
+              <!-- Preenchido dinamicamente -->
+            </div>
+
+            <div class="react-mini-grid">
+              <div class="mini-slot" id="slot-find">
+                <h4>3. Perfil em Destaque (via <code>find()</code>)</h4>
+                <p id="slot-find-text">Aguardando <code>find()</code> localizar quem tem idade &gt;= 40...</p>
+              </div>
+              <div class="mini-slot" id="slot-spread">
+                <h4>4. Novo Cadastro (via <code>...spread</code>)</h4>
+                <p id="slot-spread-text">Aguardando <code>setLista([...validos, ana])</code> copiar e adicionar...</p>
+              </div>
+            </div>
+
+            <div class="vitest-strip">
+              <span>✓ Mesma lógica pura usada depois no Vitest!</span>
+              <span id="vitest-assert" style="font-family:Consolas; font-size:11px;">expect(pessoas).toHaveLength(3)</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CONTROLES INFERIORES -->
+  <footer class="controls-bar">
+    <div class="btn-group">
+      <button class="btn btn-primary" id="btn-start" onclick="startAnim()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        <span id="btn-start-lbl">Iniciar Animação</span>
+      </button>
+      <button class="btn btn-secondary" id="btn-pause" onclick="togglePause()">⏸ Pausar</button>
+      <button class="btn btn-secondary" onclick="prevStep()">⏮ Anterior</button>
+      <button class="btn btn-secondary" onclick="nextStep()">⏭ Próximo Passo</button>
+      <button class="btn btn-secondary" onclick="resetAnim()">↺ Reiniciar</button>
+    </div>
+
+    <div class="speed-control">
+      <span>Tempo: <strong id="speed-readout" style="color:#0866FF; font-family:Consolas;">2.2s</strong></span>
+      <div class="speed-stepper" title="Ajuste fino: mais lento ou mais rápido">
+        <button class="step-adj-btn" onclick="adjustSpeed(400)" title="Mais lento (+0.4s)">−</button>
+        <input type="range" class="speed-range" id="speed-range" min="200" max="6000" step="200" value="2200" oninput="setSpeed(Number(this.value))" />
+        <button class="step-adj-btn" onclick="adjustSpeed(-400)" title="Mais rápido (-0.4s)">+</button>
+      </div>
+      <div class="speed-pills" role="group" aria-label="Velocidade da animação">
+        <button class="speed-btn" id="spd-5000" onclick="setSpeed(5000)">Muito Lento (5s)</button>
+        <button class="speed-btn" id="spd-3500" onclick="setSpeed(3500)">3.5s</button>
+        <button class="speed-btn active" id="spd-2200" onclick="setSpeed(2200)">2.2s</button>
+        <button class="speed-btn" id="spd-1200" onclick="setSpeed(1200)">1.2s</button>
+        <button class="speed-btn" id="spd-500"  onclick="setSpeed(500)">Rápido (0.5s)</button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // SEQUÊNCIA DIDÁTICA DOS 4 BLOCOS (PASSO A PASSO)
+    // =========================================================================
+    const STEPS = [
+      // 0: Estado Inicial
+      {
+        block: 'init',
+        inspectIdx: -1,
+        rcLine: 0,
+        rcStatus: '● Estado inicial (pessoas)',
+        narrator: 'Estado inicial: temos <code>pessoas</code> com 3 objetos — note que o índice <code>[2]</code> tem <code>nome: undefined</code>. Vamos iniciar pelo <strong>filter()</strong>!',
+        filter: { state: 'pending', items: [] },
+        map:    { state: 'pending', items: [] },
+        find:   { state: 'pending', text: '' },
+        spread: { state: 'pending', items: [] },
+        reactCards: [
+          { nome: 'joão', idade: 25, cls: 'raw', av: 'J', avCls: '', sub: 'Objeto bruto [0]' },
+          { nome: 'maria', idade: 50, cls: 'raw', av: 'M', avCls: 'pink', sub: 'Objeto bruto [1]' },
+          { nome: 'undefined', idade: 38, cls: 'raw', av: '?', avCls: 'gray', sub: 'Sem nome [2]' }
+        ],
+        uiCount: '3 objetos brutos',
+        uiLabel: 'Dados iniciais antes do filter()',
+        uiBadge: 'Aguardando...',
+        findSlot: { cls: '', text: 'Aguardando <code>find()</code> localizar quem tem idade &gt;= 40...' },
+        spreadSlot: { cls: '', text: 'Aguardando <code>setLista([...validos, ana])</code> copiar e adicionar...' },
+        vitest: 'expect(pessoas).toHaveLength(3)'
+      },
+      // 1: filter() testando [0] joão
+      {
+        block: 'filter',
+        inspectIdx: 0,
+        rcLine: 1,
+        rcStatus: '● Executando filter() em [0]',
+        narrator: '<strong>1. filter() — testando [0] joão:</strong> <code>"joão" !== undefined</code> é <strong>true</strong>! Mantemos este objeto no novo array <code>validos</code>.',
+        filter: { state: 'active', items: [{ txt: "✓ { nome: 'joão', idade: 25 }", cls: 'ok' }] },
+        map:    { state: 'pending', items: [] },
+        find:   { state: 'pending', text: '' },
+        spread: { state: 'pending', items: [] },
+        reactCards: [
+          { nome: 'joão', idade: 25, cls: '', av: 'J', avCls: '', sub: 'Mantido pelo filter()' }
+        ],
+        uiCount: 'Filtrando [0]...',
+        uiLabel: '1. filter() avaliando pessoas[0]',
+        uiBadge: 'joão aprovado ✓',
+        findSlot: { cls: '', text: 'Aguardando <code>find()</code>...' },
+        spreadSlot: { cls: '', text: 'Aguardando <code>...spread</code>...' },
+        vitest: 'filter: testando índice [0]'
+      },
+      // 2: filter() testando [1] maria
+      {
+        block: 'filter',
+        inspectIdx: 1,
+        rcLine: 1,
+        rcStatus: '● Executando filter() em [1]',
+        narrator: '<strong>1. filter() — testando [1] maria:</strong> <code>"maria" !== undefined</code> é <strong>true</strong>! Maria também entra em <code>validos</code>.',
+        filter: { state: 'active', items: [
+          { txt: "✓ { nome: 'joão', idade: 25 }", cls: 'ok' },
+          { txt: "✓ { nome: 'maria', idade: 50 }", cls: 'ok' }
+        ]},
+        map:    { state: 'pending', items: [] },
+        find:   { state: 'pending', text: '' },
+        spread: { state: 'pending', items: [] },
+        reactCards: [
+          { nome: 'joão', idade: 25, cls: '', av: 'J', avCls: '', sub: 'Mantido pelo filter()' },
+          { nome: 'maria', idade: 50, cls: '', av: 'M', avCls: 'pink', sub: 'Mantido pelo filter()' }
+        ],
+        uiCount: 'Filtrando [1]...',
+        uiLabel: '1. filter() avaliando pessoas[1]',
+        uiBadge: 'maria aprovada ✓',
+        findSlot: { cls: '', text: 'Aguardando <code>find()</code>...' },
+        spreadSlot: { cls: '', text: 'Aguardando <code>...spread</code>...' },
+        vitest: 'filter: testando índice [1]'
+      },
+      // 3: filter() descartando [2] undefined -> Concluído
+      {
+        block: 'filter',
+        inspectIdx: 2,
+        rcLine: 1,
+        rcStatus: '✓ filter() concluído (2 válidos)',
+        narrator: '<strong>1. filter() — testando [2]:</strong> <code>undefined !== undefined</code> é <strong>false</strong>! O registro sem nome é descartado sem alterar o array original.',
+        filter: { state: 'done', items: [
+          { txt: "✓ { nome: 'joão', idade: 25 }", cls: 'ok' },
+          { txt: "✓ { nome: 'maria', idade: 50 }", cls: 'ok' },
+          { txt: "✕ { nome: undefined, idade: 38 }", cls: 'dropped' }
+        ]},
+        map:    { state: 'pending', items: [] },
+        find:   { state: 'pending', text: '' },
+        spread: { state: 'pending', items: [] },
+        reactCards: [
+          { nome: 'joão', idade: 25, cls: '', av: 'J', avCls: '', sub: 'Aprovado no filter()' },
+          { nome: 'maria', idade: 50, cls: '', av: 'M', avCls: 'pink', sub: 'Aprovada no filter()' }
+        ],
+        uiCount: '2 objetos válidos',
+        uiLabel: '1. filter() concluído → undefined removido',
+        uiBadge: '✓ Limpo!',
+        findSlot: { cls: '', text: 'Aguardando <code>find()</code>...' },
+        spreadSlot: { cls: '', text: 'Aguardando <code>...spread</code>...' },
+        vitest: 'expect(validos).toHaveLength(2)'
+      },
+      // 4: map() transformando joão
+      {
+        block: 'map',
+        inspectIdx: 0,
+        rcLine: 2,
+        rcStatus: '● Executando map() em [0]',
+        narrator: '<strong>2. map() — transformando joão:</strong> No React, o <code>map()</code> pega cada objeto válido e devolve um componente visual <code>&lt;CardPessoa /&gt;</code>!',
+        filter: { state: 'done', items: [
+          { txt: "✓ { nome: 'joão', idade: 25 }", cls: 'ok' },
+          { txt: "✓ { nome: 'maria', idade: 50 }", cls: 'ok' },
+          { txt: "✕ { nome: undefined, idade: 38 }", cls: 'dropped' }
+        ]},
+        map: { state: 'active', items: [{ txt: '"JOÃO — 25 anos"', cls: '' }] },
+        find:   { state: 'pending', text: '' },
+        spread: { state: 'pending', items: [] },
+        reactCards: [
+          { nome: 'JOÃO', idade: 25, cls: '', av: 'J', avCls: '', sub: 'Card JSX gerado via map()' }
+        ],
+        uiCount: 'Renderizando card 1/2...',
+        uiLabel: '2. map() transformando em JSX',
+        uiBadge: '1 card pronto',
+        findSlot: { cls: '', text: 'Aguardando <code>find()</code>...' },
+        spreadSlot: { cls: '', text: 'Aguardando <code>...spread</code>...' },
+        vitest: 'expect(cartoes[0]).toBe("JOÃO — 25 anos")'
+      },
+      // 5: map() transformando maria -> Concluído
+      {
+        block: 'map',
+        inspectIdx: 1,
+        rcLine: 2,
+        rcStatus: '✓ map() renderizou 2 cards',
+        narrator: '<strong>2. map() concluído:</strong> Mesma quantidade de itens de <code>validos</code> (2 → 2), agora transformados em strings no JS e em <code>&lt;CardPessoa /&gt;</code> no React!',
+        filter: { state: 'done', items: [
+          { txt: "✓ { nome: 'joão', idade: 25 }", cls: 'ok' },
+          { txt: "✓ { nome: 'maria', idade: 50 }", cls: 'ok' },
+          { txt: "✕ { nome: undefined, idade: 38 }", cls: 'dropped' }
+        ]},
+        map: { state: 'done', items: [
+          { txt: '"JOÃO — 25 anos"', cls: 'ok' },
+          { txt: '"MARIA — 50 anos"', cls: 'ok' }
+        ]},
+        find:   { state: 'pending', text: '' },
+        spread: { state: 'pending', items: [] },
+        reactCards: [
+          { nome: 'JOÃO', idade: 25, cls: '', av: 'J', avCls: '', sub: 'Card gerado via map()' },
+          { nome: 'MARIA', idade: 50, cls: '', av: 'M', avCls: 'pink', sub: 'Card gerado via map()' }
+        ],
+        uiCount: '2 componentes <CardPessoa />',
+        uiLabel: '1 & 2. Lista Filtrada + Mapeada em Cards JSX',
+        uiBadge: '✓ map() concluído!',
+        findSlot: { cls: '', text: 'Aguardando <code>find()</code>...' },
+        spreadSlot: { cls: '', text: 'Aguardando <code>...spread</code>...' },
+        vitest: 'expect(cartoes).toHaveLength(2)'
+      },
+      // 6: find() testando joão (false)
+      {
+        block: 'find',
+        inspectIdx: 0,
+        rcLine: 3,
+        rcStatus: '● Executando find() (idade >= 40)',
+        narrator: '<strong>3. find() — testando joão (25 anos):</strong> <code>25 &gt;= 40</code> é <strong>false</strong>. O <code>find()</code> continua procurando o próximo item...',
+        filter: { state: 'done', items: [
+          { txt: "✓ { nome: 'joão', idade: 25 }", cls: 'ok' },
+          { txt: "✓ { nome: 'maria', idade: 50 }", cls: 'ok' },
+          { txt: "✕ { nome: undefined, idade: 38 }", cls: 'dropped' }
+        ]},
+        map: { state: 'done', items: [
+          { txt: '"JOÃO — 25 anos"', cls: 'ok' },
+          { txt: '"MARIA — 50 anos"', cls: 'ok' }
+        ]},
+        find:   { state: 'active', text: 'Testando joão (25 >= 40 → false)... procurando próximo...' },
+        spread: { state: 'pending', items: [] },
+        reactCards: [
+          { nome: 'JOÃO', idade: 25, cls: '', av: 'J', avCls: '', sub: 'Card gerado via map()' },
+          { nome: 'MARIA', idade: 50, cls: '', av: 'M', avCls: 'pink', sub: 'Card gerado via map()' }
+        ],
+        uiCount: '2 componentes <CardPessoa />',
+        uiLabel: '1 & 2. Lista Filtrada + Mapeada em Cards JSX',
+        uiBadge: 'Buscando destaque...',
+        findSlot: { cls: 'active-amber', text: 'Testando João (25 anos): não atende &gt;= 40...' },
+        spreadSlot: { cls: '', text: 'Aguardando <code>...spread</code>...' },
+        vitest: 'find: testando joão (false)'
+      },
+      // 7: find() encontrando maria (true) -> Concluído
+      {
+        block: 'find',
+        inspectIdx: 1,
+        rcLine: 3,
+        rcStatus: '✓ find() encontrou Maria (50)',
+        narrator: '<strong>3. find() — encontrou Maria (50 anos)!</strong> <code>50 &gt;= 40</code> é <strong>true</strong>! Diferente do <code>filter()</code>, o <code>find()</code> retorna <strong>apenas 1 objeto</strong> e para na hora.',
+        filter: { state: 'done', items: [
+          { txt: "✓ { nome: 'joão', idade: 25 }", cls: 'ok' },
+          { txt: "✓ { nome: 'maria', idade: 50 }", cls: 'ok' },
+          { txt: "✕ { nome: undefined, idade: 38 }", cls: 'dropped' }
+        ]},
+        map: { state: 'done', items: [
+          { txt: '"JOÃO — 25 anos"', cls: 'ok' },
+          { txt: '"MARIA — 50 anos"', cls: 'ok' }
+        ]},
+        find:   { state: 'done', text: 'encontrou' },
+        spread: { state: 'pending', items: [] },
+        reactCards: [
+          { nome: 'JOÃO', idade: 25, cls: '', av: 'J', avCls: '', sub: 'Card gerado via map()' },
+          { nome: 'MARIA', idade: 50, cls: '', av: 'M', avCls: 'pink', sub: 'Card gerado via map()' }
+        ],
+        uiCount: '2 componentes <CardPessoa />',
+        uiLabel: '1 & 2. Lista Filtrada + Mapeada em Cards JSX',
+        uiBadge: '✓ Destaque localizado!',
+        findSlot: { cls: 'active-amber', text: '<strong>Destaque: MARIA (50 anos)</strong> — ideal para exibir o perfil selecionado na tela!' },
+        spreadSlot: { cls: '', text: 'Aguardando <code>...spread</code>...' },
+        vitest: "expect(destaque.nome).toBe('maria')"
+      },
+      // 8: spread copiando ...validos
+      {
+        block: 'spread',
+        inspectIdx: -1,
+        rcLine: 4,
+        rcStatus: '● Espalhando [...validos]...',
+        narrator: '<strong>4. ...spread — passo 1:</strong> Os três pontinhos <code>...validos</code> copiam João e Maria para dentro de um <strong>novo array</strong> sem mexer no original!',
+        filter: { state: 'done', items: [
+          { txt: "✓ { nome: 'joão', idade: 25 }", cls: 'ok' },
+          { txt: "✓ { nome: 'maria', idade: 50 }", cls: 'ok' },
+          { txt: "✕ { nome: undefined, idade: 38 }", cls: 'dropped' }
+        ]},
+        map: { state: 'done', items: [
+          { txt: '"JOÃO — 25 anos"', cls: 'ok' },
+          { txt: '"MARIA — 50 anos"', cls: 'ok' }
+        ]},
+        find:   { state: 'done', text: 'encontrou' },
+        spread: { state: 'active', items: [
+          { txt: "copiado: joão (25)", cls: 'purple' },
+          { txt: "copiado: maria (50)", cls: 'purple' }
+        ]},
+        reactCards: [
+          { nome: 'JOÃO', idade: 25, cls: '', av: 'J', avCls: '', sub: 'Copiado via ...validos' },
+          { nome: 'MARIA', idade: 50, cls: '', av: 'M', avCls: 'pink', sub: 'Copiado via ...validos' }
+        ],
+        uiCount: 'Copiando estado...',
+        uiLabel: '4. ...spread copiando itens anteriores',
+        uiBadge: 'Cópia imutável',
+        findSlot: { cls: 'active-amber', text: '<strong>Destaque: MARIA (50 anos)</strong> — perfil selecionado.' },
+        spreadSlot: { cls: 'active-purple', text: 'Copiando <code>...validos</code> para novo estado sem usar <code>push()</code>...' },
+        vitest: 'spread: criando novo array imutável'
+      },
+      // 9: spread adicionando ana -> Ciclo completo!
+      {
+        block: 'spread',
+        inspectIdx: -1,
+        rcLine: 4,
+        rcStatus: '✓ Ciclo Completo (3 cards no React!)',
+        narrator: '<strong>4. ...spread concluído!</strong> <code>setLista([...validos, { nome: "ana", idade: 22 }])</code> cria uma nova lista com 3 pessoas e o React re-renderiza o novo card na tela!',
+        doneAll: true,
+        filter: { state: 'done', items: [
+          { txt: "✓ { nome: 'joão', idade: 25 }", cls: 'ok' },
+          { txt: "✓ { nome: 'maria', idade: 50 }", cls: 'ok' },
+          { txt: "✕ { nome: undefined, idade: 38 }", cls: 'dropped' }
+        ]},
+        map: { state: 'done', items: [
+          { txt: '"JOÃO — 25 anos"', cls: 'ok' },
+          { txt: '"MARIA — 50 anos"', cls: 'ok' }
+        ]},
+        find:   { state: 'done', text: 'encontrou' },
+        spread: { state: 'done', items: [
+          { txt: "joão (25)", cls: 'ok' },
+          { txt: "maria (50)", cls: 'ok' },
+          { txt: "+ ana (22) — Novo!", cls: 'purple' }
+        ]},
+        reactCards: [
+          { nome: 'JOÃO', idade: 25, cls: '', av: 'J', avCls: '', sub: 'Card via map()' },
+          { nome: 'MARIA', idade: 50, cls: '', av: 'M', avCls: 'pink', sub: 'Card via map()' },
+          { nome: 'ANA', idade: 22, cls: 'new-spread', av: 'A', avCls: 'purple', sub: '+ Adicionada via ...spread!' }
+        ],
+        uiCount: '3 componentes <CardPessoa />',
+        uiLabel: 'Estado Atualizado no React (Imutabilidade)',
+        uiBadge: '✓ Tudo concluído!',
+        findSlot: { cls: 'active-amber', text: '<strong>Destaque: MARIA (50 anos)</strong> — localizada com <code>find()</code>.' },
+        spreadSlot: { cls: 'active-purple', text: '<strong>+ ANA (22 anos)</strong> adicionada via <code>setLista([...validos, ana])</code>!' },
+        vitest: 'expect(atualizada).toHaveLength(3)'
+      }
+    ];
+
+    let currentIdx = 0;
+    let timer = null;
+    let running = false;
+    let speedMs = 2200;
+
+    function setSpeed(ms) {
+      speedMs = Math.max(200, Math.min(6000, ms));
+      const rangeEl = document.getElementById('speed-range');
+      if (rangeEl) rangeEl.value = speedMs;
+      const readoutEl = document.getElementById('speed-readout');
+      if (readoutEl) readoutEl.textContent = (speedMs / 1000).toFixed(1) + 's';
+
+      [5000, 3500, 2200, 1200, 500].forEach((v) => {
+        const b = document.getElementById('spd-' + v);
+        if (b) b.classList.toggle('active', v === speedMs);
+      });
+      if (running) {
+        clearInterval(timer);
+        timer = setInterval(tick, speedMs);
+      }
+    }
+
+    function adjustSpeed(deltaMs) {
+      setSpeed(speedMs + deltaMs);
+    }
+
+    function startAnim() {
+      if (currentIdx >= STEPS.length - 1) {
+        currentIdx = 0;
+      }
+      running = true;
+      updateButtons();
+      clearInterval(timer);
+      tick();
+      timer = setInterval(tick, speedMs);
+    }
+
+    function tick() {
+      if (currentIdx < STEPS.length - 1) {
+        currentIdx++;
+        renderStep(STEPS[currentIdx]);
+        if (currentIdx === STEPS.length - 1) {
+          pauseAnim(true);
+        }
+      } else {
+        pauseAnim(true);
+      }
+    }
+
+    function togglePause() {
+      if (running) {
+        pauseAnim(false);
+        document.getElementById('narrator').innerHTML = '<strong>⏸ Animação pausada!</strong> Aproveite para explicar este bloco aos alunos antes de retomar.';
+      } else if (currentIdx > 0 && currentIdx < STEPS.length - 1) {
+        startAnim();
+      }
+    }
+
+    function pauseAnim(finished) {
+      running = false;
+      clearInterval(timer);
+      if (finished) {
+        document.getElementById('top-status').textContent = '✓ Ciclo Concluído';
+      } else if (currentIdx > 0) {
+        document.getElementById('top-status').textContent = '⏸ Pausado';
+      }
+      updateButtons();
+    }
+
+    function nextStep() {
+      pauseAnim(false);
+      if (currentIdx < STEPS.length - 1) {
+        currentIdx++;
+        renderStep(STEPS[currentIdx]);
+      }
+      updateButtons();
+    }
+
+    function prevStep() {
+      pauseAnim(false);
+      if (currentIdx > 0) {
+        currentIdx--;
+        renderStep(STEPS[currentIdx]);
+      }
+      updateButtons();
+    }
+
+    function jumpToStep(idx) {
+      pauseAnim(false);
+      currentIdx = idx;
+      renderStep(STEPS[currentIdx]);
+      updateButtons();
+    }
+
+    function resetAnim() {
+      pauseAnim(false);
+      currentIdx = 0;
+      document.getElementById('top-status').textContent = 'Pronto para iniciar';
+      renderStep(STEPS[0]);
+      updateButtons();
+    }
+
+    function updateButtons() {
+      const startLbl = document.getElementById('btn-start-lbl');
+      const pauseBtn = document.getElementById('btn-pause');
+      const mid = !running && currentIdx > 0 && currentIdx < STEPS.length - 1;
+      startLbl.textContent = mid ? 'Continuar' : 'Iniciar Animação';
+      if (running) {
+        pauseBtn.textContent = '⏸ Pausar';
+        pauseBtn.classList.add('btn-pause-active');
+        document.getElementById('top-status').textContent = '● Animando...';
+      } else if (mid) {
+        pauseBtn.textContent = '▶ Retomar';
+        pauseBtn.classList.add('btn-pause-active');
+      } else {
+        pauseBtn.textContent = '⏸ Pausar';
+        pauseBtn.classList.remove('btn-pause-active');
+      }
+    }
+
+    function setBlockVisual(id, stId, state, badgeText) {
+      const blk = document.getElementById(id);
+      const st  = document.getElementById(stId);
+      blk.className = 'method-block ' + state;
+      if (state === 'done') {
+        st.className = 'mb-status done';
+        st.textContent = '✓ Concluído';
+      } else if (state === 'active') {
+        st.className = 'mb-status now';
+        st.textContent = badgeText || '▶ ANIMANDO AGORA';
+      } else {
+        st.className = 'mb-status wait';
+        st.textContent = 'Aguardando';
+      }
+    }
+
+    function renderStep(s) {
+      // Destaque no array original
+      [0, 1, 2].forEach((idx) => {
+        document.getElementById('src-' + idx).classList.toggle('inspecting', idx === s.inspectIdx);
+      });
+
+      // Stepper do topo
+      const order = { init: 0, filter: 1, map: 2, find: 3, spread: 4 };
+      const curOrder = order[s.block];
+      ['filter', 'map', 'find', 'spread'].forEach((name) => {
+        const el = document.getElementById('nav-' + name);
+        el.className = 'pipe-step';
+        if (s.doneAll || order[name] < curOrder) el.classList.add('done');
+        else if (order[name] === curOrder) el.classList.add('active');
+      });
+
+      // Bloco 1: filter
+      setBlockVisual('blk-filter', 'st-filter', s.filter.state);
+      document.getElementById('res-filter').innerHTML = s.filter.items.length === 0
+        ? `<span style="color:#65676B; font-style:italic;">Clique em Iniciar Animação para filtrar cada objeto...</span>`
+        : s.filter.items.map(it => `<span class="res-chip ${it.cls}">${it.txt}</span>`).join('');
+
+      // Bloco 2: map
+      setBlockVisual('blk-map', 'st-map', s.map.state);
+      document.getElementById('res-map').innerHTML = s.map.items.length === 0
+        ? `<span style="color:#65676B; font-style:italic;">Aguardando filter() terminar...</span>`
+        : s.map.items.map(it => `<span class="res-chip ${it.cls}">${it.txt}</span>`).join('') +
+          (s.map.state === 'done' ? `<span style="font-size:11.5px; color:#1E7E34; font-weight:700;">→ Mesmo tamanho (2 itens), novo formato!</span>` : '');
+
+      // Bloco 3: find
+      setBlockVisual('blk-find', 'st-find', s.find.state);
+      if (s.find.state === 'pending') {
+        document.getElementById('res-find').innerHTML = `<span style="color:#65676B; font-style:italic;">Aguardando map() terminar...</span>`;
+      } else if (s.find.state === 'active') {
+        document.getElementById('res-find').innerHTML = `<span class="res-chip amber">${s.find.text}</span>`;
+      } else {
+        document.getElementById('res-find').innerHTML = `<span class="res-chip amber">✓ Retornou: { nome: 'maria', idade: 50 }</span>`;
+      }
+
+      // Bloco 4: spread
+      setBlockVisual('blk-spread', 'st-spread', s.spread.state);
+      document.getElementById('res-spread').innerHTML = s.spread.items.length === 0
+        ? `<span style="color:#65676B; font-style:italic;">Aguardando find() terminar...</span>`
+        : s.spread.items.map(it => `<span class="res-chip ${it.cls}">${it.txt}</span>`).join('');
+
+      // Narrador e Código React
+      const narEl = document.getElementById('narrator');
+      narEl.innerHTML = s.narrator;
+      narEl.className = 'narrator-strip' + (s.doneAll ? ' done' : '');
+
+      [0, 1, 2, 3, 4].forEach((i) => {
+        document.getElementById('rc-' + i).classList.toggle('hl', i === s.rcLine);
+      });
+      document.getElementById('rc-status').textContent = s.rcStatus;
+      document.getElementById('rc-status').style.color = s.doneAll ? '#34D399' : '#58C4DC';
+
+      // Preview React
+      document.getElementById('ui-count').textContent = s.uiCount;
+      document.getElementById('ui-list-label').textContent = s.uiLabel;
+      document.getElementById('ui-list-badge').textContent = s.uiBadge;
+
+      document.getElementById('react-cards').innerHTML = s.reactCards.map(c => `
+        <div class="user-card ${c.cls}">
+          <div class="avatar ${c.avCls}">${c.av}</div>
+          <div>
+            <div class="uc-name">${c.nome}</div>
+            <div class="uc-meta">${c.idade} anos • ${c.sub}</div>
+          </div>
+        </div>
+      `).join('');
+
+      const fSlot = document.getElementById('slot-find');
+      fSlot.className = 'mini-slot ' + s.findSlot.cls;
+      document.getElementById('slot-find-text').innerHTML = s.findSlot.text;
+
+      const sSlot = document.getElementById('slot-spread');
+      sSlot.className = 'mini-slot ' + s.spreadSlot.cls;
+      document.getElementById('slot-spread-text').innerHTML = s.spreadSlot.text;
+
+      document.getElementById('vitest-assert').textContent = s.vitest;
+    }
+
+    // Atalhos de teclado para o projetor
+    document.addEventListener('keydown', (e) => {
+      if (e.key === ' ') {
+        e.preventDefault();
+        if (currentIdx === 0 || currentIdx === STEPS.length - 1) startAnim();
+        else togglePause();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        nextStep();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevStep();
+      }
+    });
+
+    // Inicializa
+    renderStep(STEPS[0]);
+  </script>
+</body>
+</html>
